@@ -1,0 +1,156 @@
+{
+  "as_of": "2025-08-17",
+  "currency": "EUR",
+  "entities": [
+    {
+      "name": "Orion",
+      "category": "AI",
+      "revenue": 7500,
+      "revenue_prev": 5800,
+      "costs": 4200,
+      "eco_savings": 700,
+      "progress_pct": 78,
+      "uptime_pct": 99.3
+    },
+    {
+      "name": "Broly",
+      "category": "AI",
+      "revenue": 6300,
+      "revenue_prev": 5900,
+      "costs": 3800,
+      "eco_savings": 560,
+      "progress_pct": 74,
+      "uptime_pct": 98.9
+    },
+    {
+      "name": "Warren",
+      "category": "AI",
+      "revenue": 5200,
+      "revenue_prev": 4300,
+      "costs": 2900,
+      "eco_savings": 400,
+      "progress_pct": 68,
+      "uptime_pct": 98.7
+    },
+    {
+      "name": "Shenron",
+      "category": "AI",
+      "revenue": 4700,
+      "revenue_prev": 3900,
+      "costs": 2700,
+      "eco_savings": 360,
+      "progress_pct": 66,
+      "uptime_pct": 98.5
+    },
+    {
+      "name": "Supercalculator",
+      "category": "AI",
+      "revenue": 8800,
+      "revenue_prev": 7100,
+      "costs": 5100,
+      "eco_savings": 820,
+      "progress_pct": 82,
+      "uptime_pct": 99.5
+    },
+    {
+      "name": "Minotaure AMY",
+      "category": "AI",
+      "revenue": 4900,
+      "revenue_prev": 4200,
+      "costs": 3000,
+      "eco_savings": 380,
+      "progress_pct": 64,
+      "uptime_pct": 98.8
+    },
+    {
+      "name": "Freezer",
+      "category": "AI",
+      "revenue": 3800,
+      "revenue_prev": 3500,
+      "costs": 2400,
+      "eco_savings": 300,
+      "progress_pct": 62,
+      "uptime_pct": 98.2
+    },
+    {
+      "name": "Nexus",
+      "category": "AI",
+      "revenue": 4300,
+      "revenue_prev": 3900,
+      "costs": 2600,
+      "eco_savings": 340,
+      "progress_pct": 63,
+      "uptime_pct": 98.6
+    },
+    {
+      "name": "Oracle",
+      "category": "AI",
+      "revenue": 6900,
+      "revenue_prev": 5100,
+      "costs": 3900,
+      "eco_savings": 600,
+      "progress_pct": 76,
+      "uptime_pct": 99.2
+    },
+    {
+      "name": "Hercule",
+      "category": "AI",
+      "revenue": 5600,
+      "revenue_prev": 4800,
+      "costs": 3200,
+      "eco_savings": 450,
+      "progress_pct": 70,
+      "uptime_pct": 98.9
+    },
+    {
+      "name": "Ecogeoman",
+      "category": "AI",
+      "revenue": 2600,
+      "revenue_prev": 2400,
+      "costs": 1500,
+      "eco_savings": 280,
+      "progress_pct": 72,
+      "uptime_pct": 99.0
+    },
+    {
+      "name": "Cleanbot",
+      "category": "System",
+      "revenue": 1200,
+      "revenue_prev": 1000,
+      "costs": 700,
+      "eco_savings": 200,
+      "progress_pct": 85,
+      "uptime_pct": 99.7
+    },
+    {
+      "name": "Bots",
+      "category": "Group",
+      "revenue": 3400,
+      "revenue_prev": 3000,
+      "costs": 2000,
+      "eco_savings": 300,
+      "progress_pct": 60,
+      "uptime_pct": 98.0
+    },
+    {
+      "name": "Ecobots",
+      "category": "Group",
+      "revenue": 2900,
+      "revenue_prev": 2100,
+      "costs": 1600,
+      "eco_savings": 350,
+      "progress_pct": 67,
+      "uptime_pct": 98.4
+    },
+    {
+      "name": "Robots",
+      "category": "Group",
+      "revenue": 3100,
+      "revenue_prev": 2600,
+      "costs": 1900,
+      "eco_savings": 320,
+      "progress_pct": 65,
+      "uptime_pct": 98.3
+    }
+  ]
+}

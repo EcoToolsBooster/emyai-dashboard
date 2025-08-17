@@ -1,0 +1,13 @@
+{
+  "promptV7Path": "/assets/prompt/PromptEMYAI_V7_current.md",
+  "labelVersion": "Type.AVS8.8.8",
+  "ecoSupervision": {
+    "supervisor": "Cleanbot",
+    "owner": "Ecogeoman"
+  },
+  "routeMap": [
+    "Spectre",
+    "Flash_Spider"
+  ],
+  "labWatermark": "€ $ £ ×7 lite"
+}

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EMY AI — Dashboard V7 (Online) — 404 Fallback</title>
+  <style>
+    :root{--radius:16px;--pad:12px;--border:#e5e7eb;--text:#111827;--muted:#6b7280;--green:#16a34a;--blue:#3b82f6;}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;margin:0;background:#f8fafc;color:var(--text)}
+    .wrap{max-width:1100px;margin:20px auto;padding:0 12px}
+    .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+    .btn{border:1px solid var(--border);padding:8px 12px;border-radius:14px;background:#fff;cursor:pointer}
+    .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);box-shadow:0 1px 2px rgba(0,0,0,.03)}
+    .badges span{display:inline-block;margin-right:6px;padding:2px 8px;border:1px solid var(--border);border-radius:999px;font-size:12px}
+    dialog{border:none;border-radius:18px;max-width:900px;width:92vw;padding:0}
+    dialog .content{max-height:78vh;overflow:auto;padding:20px}
+    .muted{color:var(--muted);font-size:12px}
+    table{width:100%;border-collapse:separate;border-spacing:0}
+    th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left;font-size:14px}
+    th{background:#f3f4f6;position:sticky;top:0}
+    .bar{height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+    .bar>.in{height:100%;background:var(--green)}
+    .hbar{height:16px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+    .hbar>.in{height:100%;background:#3b82f6}
+    .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    @media (max-width:760px){.grid3{grid-template-columns:1fr}}
+    .mt8{margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <h2 style="margin:0">EMY AI — Dashboard V7 (Online) — 404 Fallback</h2>
+        <div class="muted">Type.AVS8.8.8 • Supervisor: Cleanbot • Owner: Ecogeoman • EUR (0 déc.)</div>
+      </div>
+      <div class="badges"><span id="promptState">Prompt: …</span><span id="dataState">Données: …</span></div>
+    </div>
+
+    <div class="row" style="margin-top:12px">
+      <button id="runBilan" class="btn">🔄 Bilan</button>
+      <button id="toggleEco" class="btn">EcoBoost: ON</button>
+      <button id="exportCSV" class="btn">📤 Exporter CSV</button>
+      <button id="openPrompt" class="btn">📜 Ouvrir Prompt V7</button>
+    </div>
+
+    <div id="totals" class="grid3 mt8">
+      <div class="card"><div>CA total</div><div id="totRev" style="font-size:24px;font-weight:700">— €</div></div>
+      <div class="card"><div>Marge estimée</div><div id="totMar" style="font-size:24px;font-weight:700">— €</div></div>
+      <div class="card"><div>Économies EcoBoost</div><div id="totEco" style="font-size:24px;font-weight:700">— €</div></div>
+    </div>
+
+    <div class="card mt8">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0">Tableau des entités</h3>
+        <div class="muted">Source: data/metrics.json (même domaine)</div>
+      </div>
+      <div style="overflow:auto">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th>Entité</th><th>Catégorie</th><th>CA (EUR)</th><th>CA-1 (EUR)</th><th>Croissance %</th><th>Coûts</th><th>Marge %</th><th>ROI</th><th>Éco €</th><th>Éco/Coût %</th><th>Progress</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mt8">
+      <h3 style="margin-top:0">Barres (Revenue & Croissance)</h3>
+      <div id="bars"></div>
+    </div>
+
+    <dialog id="dlg"><div class="content"><pre id="prompt" style="white-space:pre-wrap"></pre></div></dialog>
+  </div>
+
+<script>
+  const promptUrl = "./assets/prompt/PromptEMYAI_V7_current.md";
+  const dataUrl   = "./data/metrics.json";
+  let ecoOn = true;
+  let rows = [];
+
+  const euro = n => Math.round(n).toLocaleString('fr-FR') + " €";
+  const pct  = n => isFinite(n) ? Math.round(n*100) + " %" : "—";
+  function bar(w){ const b=document.createElement('div'); b.className='bar'; const i=document.createElement('div'); i.className='in'; i.style.width=(Math.max(0,Math.min(100,w)))+'%'; b.appendChild(i); return b; }
+  function hbar(label, value, max){ const wrap=document.createElement('div'); wrap.className='card'; wrap.style.marginBottom='8px'; const t=document.createElement('div'); t.textContent=label+' ('+(max?Math.round(value):0)+')'; t.className='muted'; wrap.appendChild(t); const out=document.createElement('div'); out.className='hbar'; const inn=document.createElement('div'); inn.className='in'; inn.style.width=(max? (value/max*100):0)+'%'; out.appendChild(inn); wrap.appendChild(out); return wrap; }
+
+  async function loadPrompt(){ try{ const r=await fetch(promptUrl,{cache:'no-store'}); document.getElementById('promptState').textContent = r.ok? 'Prompt: OK' : 'Prompt: KO'; return r.ok ? await r.text() : 'Prompt introuvable. Placez votre .md dans assets/prompt/.'; }catch{ document.getElementById('promptState').textContent='Prompt: KO'; return 'Prompt introuvable.'; } }
+  async function loadData(){ try{ const r=await fetch(dataUrl,{cache:'no-store'}); const d = await r.json(); document.getElementById('dataState').textContent = 'Données: OK'; return d; }catch{ document.getElementById('dataState').textContent = 'Données: KO'; return {entities:[]}; } }
+
+  function computeRows(d){
+    return (d.entities||[]).map(e=>{
+      const rev=+e.revenue||0, prev=+e.revenue_prev||0, costs=+e.costs||0, eco=+e.eco_savings||0;
+      const growth = prev ? (rev-prev)/prev : 0;
+      const marginPct = rev ? (rev-costs)/rev : 0;
+      const roi = costs ? (rev-costs)/costs : 0;
+      const ecoGain = costs ? eco/costs : 0;
+      return { name:e.name,category:e.category||'AI',rev,prev,costs,eco,growth,marginPct,roi,ecoGain,progress:+e.progress_pct||0 };
+    });
+  }
+
+  function render(){
+    const totRev = rows.reduce((a,r)=>a+r.rev,0);
+    const totCosts = rows.reduce((a,r)=>a+r.costs,0);
+    const totMar = totRev - totCosts;
+    const totEco = rows.reduce((a,r)=>a+r.eco,0);
+
+    document.getElementById('totRev').textContent = euro(totRev);
+    document.getElementById('totMar').textContent = euro(totMar);
+    document.getElementById('totEco').textContent = euro(ecoOn?totEco:0);
+
+    const tb = document.querySelector('#tbl tbody'); tb.innerHTML='';
+    rows.forEach(r=>{
+      const tr=document.createElement('tr');
+      const cells = [r.name,r.category,euro(r.rev),euro(r.prev),pct(r.growth),euro(r.costs),pct(r.marginPct),(isFinite(r.roi)?r.roi.toFixed(2):'—'),euro(r.eco),pct(r.ecoGain)];
+      cells.forEach(c=>{ const td=document.createElement('td'); td.textContent=c; tr.appendChild(td); });
+      const ptd=document.createElement('td'); ptd.appendChild(bar(Math.max(0,Math.min(100,r.progress)))); tr.appendChild(ptd);
+      tb.appendChild(tr);
+    });
+
+    const bars=document.getElementById('bars'); bars.innerHTML='';
+    const maxRev = rows.reduce((m,r)=>Math.max(m,r.rev),0) || 1;
+    const maxGrowth = rows.reduce((m,r)=>Math.max(m,r.growth),0) || 1;
+    rows.forEach(r=>{ bars.appendChild(hbar(r.name+' — CA €', r.rev, maxRev)); bars.appendChild(hbar('Croissance %', r.growth, maxGrowth)); });
+  }
+
+  function toCSV(){
+    const header = ['Entity','Category','Revenue_EUR_TTM','Revenue_EUR_Prev','Growth_pct','Costs_EUR_TTM','Margin_pct','ROI','Eco_Savings_EUR_TTM','Eco_Gain_pct','Progress_pct'];
+    const lines = [header.join(',')];
+    rows.forEach(r=> lines.push([r.name,r.category,r.rev,r.prev,r.growth,r.costs,r.marginPct,r.roi,r.eco,r.ecoGain,r.progress].join(',')) );
+    const a=document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(lines.join('\n'));
+    a.download = 'bilan_entities.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+
+  document.getElementById('runBilan').onclick = render;
+  document.getElementById('toggleEco').onclick = (e)=>{ ecoOn=!ecoOn; e.target.textContent='EcoBoost: '+(ecoOn?'ON':'OFF'); render(); };
+  document.getElementById('exportCSV').onclick = toCSV;
+  document.getElementById('openPrompt').onclick = async ()=>{ const dlg=document.getElementById('dlg'); const pre=document.getElementById('prompt'); pre.textContent = await loadPrompt(); dlg.showModal(); };
+
+  (async ()=>{ const d = await loadData(); rows = computeRows(d); render(); })();
+</script>
+</body>
+</html>
